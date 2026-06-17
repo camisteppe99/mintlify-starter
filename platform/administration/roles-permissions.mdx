@@ -1,0 +1,148 @@
+---
+title: Manage roles and permissions in Doss
+sidebarTitle: Roles
+description: Understand built-in Admin, Member, and Viewer roles, create custom roles on Business and Enterprise plans, and configure per-project role overrides.
+---
+
+Doss uses a role-based access control (RBAC) model to determine what each workspace member can see and do. Every member is assigned a role at the workspace level, and that role can be overridden on individual projects. This page covers the three built-in roles, how to create custom roles, and how per-project overrides work so you can design an access model that fits your organization without over-provisioning permissions.
+
+## Built-in roles
+
+Doss ships with three built-in roles that cover the most common access patterns. Built-in roles cannot be renamed or deleted, but they can be supplemented with custom roles on Business and Enterprise plans.
+
+<CardGroup cols={3}>
+  <Card title="Admin" icon="shield-check">
+    Full control over the workspace. Admins can invite and remove members, manage billing, configure security settings, create and delete projects, rotate API credentials, and manage all roles and permissions. Grant this role sparingly.
+  </Card>
+  <Card title="Member" icon="user">
+    Standard contributor access. Members can create and edit content within the projects they belong to, manage integrations, use Dossbot, and build DataStudio reports. Members cannot access workspace settings or invite new members.
+  </Card>
+  <Card title="Viewer" icon="eye">
+    Read-only access. Viewers can browse projects, view dashboards and reports, and export data — but cannot create, edit, or delete any records. Ideal for stakeholders who need visibility without the ability to make changes.
+  </Card>
+</CardGroup>
+
+### Full permission matrix
+
+| Permission | Admin | Member | Viewer |
+| --- | :---: | :---: | :---: |
+| View all projects | ✓ | ✓ | ✓ |
+| View dashboards and reports | ✓ | ✓ | ✓ |
+| Export data | ✓ | ✓ | ✓ |
+| Create and edit reports | ✓ | ✓ | |
+| Create and edit projects | ✓ | ✓ | |
+| Manage integrations (IDP) | ✓ | ✓ | |
+| Use Dossbot (AI copilot) | ✓ | ✓ | |
+| Edit ARP records (orders, inventory, etc.) | ✓ | ✓ | |
+| Archive or delete projects | ✓ | | |
+| Invite and remove workspace members | ✓ | | |
+| Change member roles | ✓ | | |
+| Access workspace settings | ✓ | | |
+| Manage SSO and security policies | ✓ | | |
+| Create and rotate API credentials | ✓ | | |
+| View and manage billing | ✓ | | |
+| Create and manage custom roles | ✓ | | |
+
+## Custom roles
+
+Custom roles let you define granular permission sets that go beyond the three built-in options. They are available on **Business** and **Enterprise** plans.
+
+- Each workspace supports up to **20 custom roles**.
+- Custom roles can be applied at the workspace level or as a per-project override.
+- Custom roles inherit from a base role (Admin, Member, or Viewer) and then add or remove individual permissions.
+
+### Create a custom role
+
+1. Go to **Settings → Roles & permissions**.
+2. Click **New custom role**.
+3. Enter a **Role name** and optional description.
+4. Select a **Base role**. The new role starts with all permissions of the base role.
+5. Toggle individual permissions on or off to refine the access set.
+6. Click **Save role**.
+
+The new role is immediately available to assign to workspace members and as a project-level override.
+
+### Common custom role examples
+
+<AccordionGroup>
+  <Accordion title="Data analyst">
+    A Data analyst role is suited for team members who work primarily in DataStudio and need to build reports and query integrated data, but should not be able to modify operational records in ARP or change integration configurations.
+
+    **Recommended base role:** Member
+
+    **Permissions to remove from base:**
+    - Manage integrations (IDP)
+    - Edit ARP records (orders, inventory, etc.)
+    - Use Dossbot
+
+    **Typical use case:** Business intelligence teams, revenue operations analysts, and finance reporting staff who own dashboards but do not touch operational workflows.
+  </Accordion>
+
+  <Accordion title="Integration manager">
+    An Integration manager role is for technical users who are responsible for configuring and maintaining data connections through the IDP, but who do not need access to business settings, billing, or member management.
+
+    **Recommended base role:** Member
+
+    **Permissions to add beyond base:**
+    - View workspace settings (read-only)
+
+    **Permissions to remove from base:**
+    - Create and edit reports
+    - Edit ARP records
+
+    **Typical use case:** IT staff, data engineers, or implementation partners who own the integration layer but are not business users of the platform.
+  </Accordion>
+
+  <Accordion title="Billing contact">
+    A Billing contact role is for a finance or procurement team member who needs to view and manage subscription billing but should have no access to operational data or workspace configuration beyond the billing area.
+
+    **Recommended base role:** Viewer
+
+    **Permissions to add beyond base:**
+    - View and manage billing
+
+    **Typical use case:** A CFO, controller, or accounts payable contact who receives invoices and manages payment methods but is not an active Doss user.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  Custom role names and permission sets are visible to all Admins in **Settings → Roles & permissions**. If you need to audit which members hold a given custom role, use the **Members** filter in the same settings area.
+</Note>
+
+## Per-project role overrides
+
+Every project in Doss maintains its own member list with optional role overrides. A member's project-level role takes precedence over their workspace-level role within that project.
+
+This means you can:
+
+- Grant a Viewer elevated Member access on a project where they are an active contributor.
+- Restrict a Member to Viewer access on sensitive projects (for example, executive financial planning).
+- Assign a custom role to a member within a single project without changing their workspace-wide access.
+
+### Set a per-project override
+
+1. Open the project.
+2. Go to **Project settings → Members**.
+3. Find the member in the list and click the role badge next to their name.
+4. Select the override role from the dropdown.
+5. The override takes effect immediately.
+
+<Info>
+  Per-project role overrides take precedence over workspace-level roles. A member with the Viewer role at the workspace level and the Member role on a specific project has Member-level permissions inside that project and Viewer permissions everywhere else. Removing the override restores their workspace-level role within the project.
+</Info>
+
+### Remove an override
+
+To restore a member's workspace-level role for a project, open **Project settings → Members**, click the role badge, and select **Use workspace default**. The member's project access reverts to their workspace role immediately.
+
+## Audit log
+
+All role changes — including assignments, overrides, and custom role edits — are recorded in the workspace audit log. To view it:
+
+1. Go to **Settings → Audit log**.
+2. Filter by event type **Role change** or search by member name.
+3. Each entry shows the timestamp, the Admin who made the change, the affected member, and the old and new role values.
+
+<Tip>
+  Review the audit log periodically to verify that role assignments match your access model, especially after onboarding large groups through CSV import or after organizational changes.
+</Tip>

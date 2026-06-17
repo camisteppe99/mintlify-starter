@@ -1,0 +1,151 @@
+---
+title: Invite and manage team members in Doss
+sidebarTitle: User management
+description: Add teammates by email or bulk CSV import, assign workspace roles, deactivate accounts, and manage the full member lifecycle in your Doss workspace.
+---
+
+User management in Doss gives you control over who belongs to your workspace, what they can do, and how their access changes over time. You can invite individuals by email, import large groups from a CSV file, adjust roles at any time, and deactivate accounts when someone leaves your organization. All of these tasks live in **Settings → Members**, which is accessible to workspace Admins only.
+
+## Invite members by email
+
+Inviting by email is the fastest way to add one or a handful of teammates.
+
+<Steps>
+  <Step title="Open the Members settings page">
+    Navigate to **Settings → Members**. You will see a list of current members with their roles and status.
+  </Step>
+
+  <Step title="Click Invite members">
+    Click the **Invite members** button in the top-right corner of the Members page.
+  </Step>
+
+  <Step title="Enter email addresses">
+    Type or paste the email addresses of the people you want to invite. Separate multiple addresses with commas or line breaks.
+  </Step>
+
+  <Step title="Assign a workspace role">
+    Select a role for each invitee from the dropdown:
+
+    - **Admin** — full control over workspace settings, members, and all projects
+    - **Member** — can create and edit content within projects they are assigned to
+    - **Viewer** — read-only access to projects they are assigned to
+
+    You can assign per-project role overrides after the member accepts their invitation. See [Roles and permissions](/platform/administration/roles-permissions) for a full comparison.
+  </Step>
+
+  <Step title="Send the invitations">
+    Click **Send invitations**. Doss dispatches an invitation email to each address immediately.
+
+    The invitation contains a secure link that is valid for **72 hours**. If a teammate does not accept within that window, the link expires and you must resend the invitation.
+
+    <Warning>
+      Invitation links are single-use and expire after 72 hours. If a teammate reports that their link is not working, go to **Settings → Members → Pending invitations** and click **Resend** next to their email address.
+    </Warning>
+  </Step>
+</Steps>
+
+## Bulk import via CSV
+
+When onboarding a large team, use the CSV import to invite everyone in a single operation.
+
+### CSV format
+
+Your file must be UTF-8 encoded and include the following columns:
+
+| Column | Required | Description |
+| --- | :---: | --- |
+| `email` | Yes | The invitee's email address |
+| `role` | Yes | One of: `admin`, `member`, `viewer` (case-insensitive) |
+| `first_name` | No | First name, pre-filled in the invitation email |
+| `last_name` | No | Last name, pre-filled in the invitation email |
+
+Example file:
+
+```csv
+email,role,first_name,last_name
+alice@acme.com,admin,Alice,Nguyen
+bob@acme.com,member,Bob,Okonkwo
+carol@acme.com,viewer,Carol,Stamos
+dave@acme.com,member,,
+```
+
+<Info>
+  Rows with missing required fields (`email` or `role`) are skipped during import. Doss shows a validation summary after upload that lists any skipped rows and the reason each was rejected.
+</Info>
+
+### Import steps
+
+<Steps>
+  <Step title="Prepare your CSV file">
+    Create your file with the columns above. Save it as a `.csv` file with UTF-8 encoding.
+  </Step>
+
+  <Step title="Open the bulk import dialog">
+    Go to **Settings → Members**, click the dropdown arrow next to **Invite members**, and select **Import from CSV**.
+  </Step>
+
+  <Step title="Upload the file">
+    Drag and drop your CSV file into the upload area, or click **Choose file** to browse. Doss validates the file and shows a preview of the rows it will process.
+  </Step>
+
+  <Step title="Review the import summary">
+    Check the summary for any rows flagged with errors. Common issues include:
+
+    - Invalid email format
+    - Unknown role value
+    - Duplicate email address already in the workspace
+
+    Remove or correct problematic rows in your file and re-upload if needed.
+  </Step>
+
+  <Step title="Confirm and send">
+    Click **Import and send invitations**. Doss sends invitation emails to all valid rows. Imported invitations follow the same 72-hour expiry rule as individual invitations.
+  </Step>
+</Steps>
+
+## Deactivate a member
+
+When someone leaves your organization or no longer needs access, deactivate their account rather than deleting it. Deactivation preserves the member's activity history and any content they created, but immediately revokes their ability to log in.
+
+<Steps>
+  <Step title="Go to Settings → Members">
+    Open the Members list. You can filter by role or search by name or email to locate the account quickly.
+  </Step>
+
+  <Step title="Open the member's options">
+    Click the **···** menu at the right end of the member's row, then select **Deactivate member**.
+  </Step>
+
+  <Step title="Confirm deactivation">
+    A confirmation dialog appears. Review the member's name and email, then click **Deactivate**. The action takes effect immediately — any active sessions the member has open are terminated within 60 seconds.
+
+    <Warning>
+      Deactivation cannot be undone from the interface. To restore access, you must send a new invitation to the same email address. The reinstated member receives a fresh invitation and is treated as a new member for onboarding purposes, though their historical activity remains linked to their account.
+    </Warning>
+  </Step>
+</Steps>
+
+## Manage pending invitations
+
+All outstanding invitations appear in the **Pending invitations** tab of the Members page. From here you can:
+
+| Action | When to use |
+| --- | --- |
+| **Resend** | The original 72-hour link has expired or was not received |
+| **Copy link** | Share the invitation link directly via another channel (e.g., Slack) |
+| **Revoke** | Cancel an invitation before it is accepted, for example if the email address was entered incorrectly |
+
+<Tip>
+  If your team uses a communication tool like Slack or Microsoft Teams, copy the invitation link and share it there alongside a direct message. Members are more likely to notice it than a standalone email.
+</Tip>
+
+## Change a member's role
+
+You can update any member's workspace-level role at any time.
+
+1. Go to **Settings → Members**.
+2. Click the role badge next to the member's name.
+3. Select the new role from the dropdown.
+4. The change takes effect immediately — no confirmation email is sent.
+
+To grant elevated permissions on a specific project without changing the workspace role, use a per-project role override. See [Roles and permissions](/platform/administration/roles-permissions) for details.

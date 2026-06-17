@@ -1,0 +1,93 @@
+---
+title: "Connect your first integration in Doss"
+description: "Find a connector in the Doss catalog, authenticate with an external service, map fields to the Doss data model, and verify your first integration is syncing."
+sidebarTitle: "Quickstart"
+---
+
+The Doss Integrated Data Platform (IDP) gives you access to hundreds of pre-built connectors that synchronize data between your external tools and the Doss data model. This page walks you through the end-to-end process of setting up your first integration — from browsing the connector catalog to confirming that data is flowing correctly — so you understand what to expect at each stage before diving into more advanced configuration.
+
+## Before you begin
+
+Make sure you have the following before you start:
+
+- **Role:** Admin or Member in your Doss workspace. Viewer-only accounts cannot create or modify integrations.
+- **Credentials:** Depending on the service you are connecting, you will need one of the following:
+  - An API key issued by the external service
+  - An OAuth 2.0 client ID and client secret
+  - A service account JSON key file
+
+If you are unsure which credential type your integration requires, check the connector detail page in the catalog — it lists the supported authentication methods.
+
+<Note>
+  Doss makes outbound requests to external APIs during sync. If your network enforces an allowlist, add the Doss outbound IP ranges to your firewall rules before proceeding. You can find the current IP ranges in **Settings → Security → Outbound IPs**.
+</Note>
+
+## Steps
+
+<Steps>
+  <Step title="Find your integration in the catalog">
+    1. In the left sidebar, navigate to **Integrations**.
+    2. On the **Catalog** tab, browse by category or use the search bar to find the service you want to connect.
+    3. Click the connector card to open its detail page. Review the supported objects, authentication methods, and sync intervals before continuing.
+    4. Click **Connect** to begin the setup wizard.
+  </Step>
+
+  <Step title="Authenticate with the external service">
+    Choose the authentication method that matches the credentials you have available. Doss supports three methods:
+
+    <Tabs>
+      <Tab title="API key">
+        Paste your API key into the **API Key** field and click **Save**. API keys are long-lived tokens issued directly by the external service. Use this method when OAuth is not available or when you need a simple, stable credential for a service account.
+
+        <Tip>
+          Store your API key in a secrets manager before pasting it into Doss. This makes rotation easier if the key is ever compromised.
+        </Tip>
+      </Tab>
+      <Tab title="OAuth 2.0">
+        Click **Authorize with [Service Name]**. Doss redirects you to the service's authorization page, where you log in and grant the requested permissions. After you approve access, the service issues a token that Doss stores securely and refreshes automatically before it expires.
+
+        You do not need to handle token renewal manually. If a refresh attempt fails — for example, because permissions were revoked — Doss surfaces a **Reconnect** prompt on the integration detail page.
+      </Tab>
+      <Tab title="Service account">
+        Upload the JSON key file for your service account using the file picker, then click **Save**. Service accounts are non-personal machine-to-machine credentials that are not tied to any individual user's login. This method is recommended for production integrations where a human user's OAuth session should not be the source of truth.
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Configure field mapping">
+    After authentication, Doss loads the available objects and fields from the external service and opens the **Field Mapping** editor.
+
+    1. In the left column, you will see fields from the external service. In the right column, you will see the corresponding fields in the Doss data model.
+    2. Drag a source field to the destination field you want it mapped to. A connecting line confirms the mapping.
+    3. Repeat for each field you want to sync. Fields you leave unmapped are not included in the sync — Doss will never import data into a field unless you explicitly map it.
+    4. Click **Save mapping** when you are done.
+
+    <Info>
+      You can return to the field mapping editor at any time from the integration detail page. Changing a mapping takes effect on the next scheduled sync or when you manually trigger a sync.
+    </Info>
+  </Step>
+
+  <Step title="Test the connection">
+    1. On the integration detail page, click **Run test sync**. Doss fetches a small sample of records from the external service and applies your field mapping without writing data to your workspace.
+    2. Review the preview table to confirm that fields are mapping as expected.
+    3. If the preview looks correct, click **Enable integration**. Doss will run the first full sync immediately and then continue on the sync interval you configured.
+
+    If the test returns an error, check the **Logs** tab for details. Common causes include insufficient permissions on the credential you provided or a required field left unmapped.
+  </Step>
+</Steps>
+
+## Next steps
+
+Now that your first integration is running, explore the following topics to go deeper:
+
+<CardGroup cols={3}>
+  <Card title="Authentication methods" icon="key" href="/integrations/authentication">
+    Learn how API keys, OAuth 2.0, and service accounts work — and how to rotate credentials safely.
+  </Card>
+  <Card title="CRM connectors" icon="users" href="/integrations/connectors/crm">
+    Connect Salesforce, HubSpot, Pipedrive, Zoho CRM, or Microsoft Dynamics 365 and configure object syncs.
+  </Card>
+  <Card title="Configure webhooks" icon="webhook" href="/integrations/webhooks/configure">
+    Push Doss workspace events to your own endpoints in real time using HMAC-verified webhooks.
+  </Card>
+</CardGroup>

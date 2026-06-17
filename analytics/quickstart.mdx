@@ -1,0 +1,74 @@
+---
+title: Connect data and build your first dashboard
+description: Get up and running with Doss DataStudio in minutes—connect a data source, create a dashboard, add your first chart, and share insights with your team.
+sidebarTitle: Quickstart
+---
+
+DataStudio is the built-in analytics layer in Doss that lets you query live operational data, build interactive dashboards, and distribute reports without leaving the platform. This page walks you through the end-to-end flow—from connecting your first data source to sharing a live dashboard—so you can start turning raw data into decisions as quickly as possible.
+
+## Before you begin
+
+Make sure you have the following before starting:
+
+- **Role**: Admin or Member in your Doss workspace. Viewer-only accounts cannot create data source connections or dashboards.
+- **Data source credentials**: Depending on your source type, you'll need some combination of a host/URL, port, database name, username, and password—or an API key and secret for SaaS tools.
+- **Network access**: Your data source must be reachable from Doss's servers. If it sits behind a firewall or private network, allowlist the Doss outbound IP ranges before continuing.
+
+<Note>
+  To allowlist Doss's outbound IPs, go to **Settings → DataStudio → Outbound IPs** and add all listed addresses to your firewall or security group rules. Your network administrator can apply these rules without affecting other Doss functionality.
+</Note>
+
+## Steps
+
+<Steps>
+  <Step title="Connect a data source">
+    1. In the left sidebar, go to **Analytics → Data sources**.
+    2. Click **Add data source**.
+    3. Select your source type—databases, data warehouses, and SaaS tools are all supported.
+    4. Enter your connection credentials. Required fields vary by source type but typically include **Host**, **Port**, **Database**, **Username**, and **Password**. For SaaS sources, enter your **API key** and **Secret**.
+    5. Under **Sync mode**, choose how DataStudio should keep data current:
+       - **Real-time** — queries run live against your source on every page load.
+       - **Scheduled sync** — data is cached and refreshed every 15 minutes, 1 hour, 6 hours, or daily.
+       - **Manual** — you trigger syncs yourself.
+    6. Click **Test connection** to verify that Doss can reach your source.
+    7. Click **Save** to finish. The new source appears in your data source list with a status indicator.
+  </Step>
+
+  <Step title="Create a dashboard">
+    1. In the left sidebar, go to **Analytics → Dashboards**.
+    2. Click **New dashboard**.
+    3. Enter a name for your dashboard and click **Create**.
+
+    Your new dashboard opens in edit mode on a blank 12-column grid canvas.
+  </Step>
+
+  <Step title="Add a chart">
+    1. Click **Add chart** in the toolbar.
+    2. In the chart panel, choose a chart type—**Bar**, **Line**, **Number card**, or another available type.
+    3. Select the data source you connected in step 1 from the **Source** dropdown.
+    4. Write or paste your query in the SQL editor, or use the visual query builder if your source supports it.
+    5. Configure labels, axes, colors, and any filters you need.
+    6. Click **Save chart**. The chart appears on the dashboard grid.
+    7. Drag it to your preferred position and resize by pulling any corner or edge handle.
+    8. Click **Save layout** in the toolbar to persist your arrangement.
+  </Step>
+
+  <Step title="Share the dashboard">
+    1. Click **Share** in the top-right corner of the dashboard.
+    2. Choose how you want to share:
+       - **Share link** — copy a URL that opens the dashboard for anyone with the link and the right workspace permissions.
+       - **Embed code** — copy an `<iframe>` snippet to embed the dashboard in an external page or internal tool.
+    3. Paste the link or embed code wherever your audience needs it.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect a data source" icon="database" href="/analytics/connect-data">
+    Explore every supported source type, all connection settings, and how to choose the right sync frequency.
+  </Card>
+  <Card title="Schedule reports" icon="calendar-clock" href="/analytics/reports/scheduled-reports">
+    Set up recurring report delivery to email inboxes or Slack channels on a daily, weekly, or monthly cadence.
+  </Card>
+</CardGroup>

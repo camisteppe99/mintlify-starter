@@ -1,0 +1,92 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "almond",
+  "name": "Doss",
+  "description": "Set up, configure, and get the most out of the Doss Operations Cloud—platform, analytics, and integrations in one place.",
+  "colors": {
+    "primary": "#7c7c7c",
+    "light": "#050505",
+    "dark": "#c9c9c9"
+  },
+  "favicon": "https://media.brand.dev/fe0b35c0-8c79-4852-8fef-07e84c34d0ff.png",
+  "logo": {
+    "light": "https://media.brand.dev/1c52cf69-3601-4441-9667-f77b60671d9b.svg",
+    "dark": "https://media.brand.dev/1c52cf69-3601-4441-9667-f77b60671d9b.svg"
+  },
+  "icons": {
+    "library": "lucide"
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs"
+  },
+  "contextual": {
+    "options": ["copy", "view", "assistant", "mcp", "add-mcp"]
+  },
+  "navigation": {
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Home",
+          "icon": "house",
+          "href": "/"
+        },
+        {
+          "anchor": "Help",
+          "icon": "life-buoy",
+          "href": "https://www.doss.com/"
+        }
+      ]
+    },
+    "directory": "card",
+    "groups": [
+      {
+        "group": "Platform",
+        "icon": "layers",
+        "expanded": true,
+        "pages": [
+          "platform/quickstart",
+          "platform/key-concepts",
+          "platform/configuration/settings",
+          "platform/configuration/user-management",
+          "platform/administration/roles-permissions"
+        ]
+      },
+      {
+        "group": "Analytics",
+        "icon": "chart-bar",
+        "expanded": true,
+        "pages": [
+          "analytics/quickstart",
+          "analytics/connect-data",
+          "analytics/dashboards/create-dashboard",
+          "analytics/reports/scheduled-reports"
+        ]
+      },
+      {
+        "group": "Integrations",
+        "icon": "plug",
+        "expanded": true,
+        "pages": [
+          "integrations/quickstart",
+          "integrations/authentication",
+          "integrations/connectors/crm",
+          "integrations/webhooks/configure"
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [],
+    "primary": {
+      "type": "button",
+      "label": "Book a demo",
+      "href": "https://www.doss.com/"
+    }
+  },
+  "footer": {
+    "socials": {
+      "x": "https://x.com/dossHQ",
+      "linkedin": "https://linkedin.com/company/dosshq"
+    }
+  }
+}

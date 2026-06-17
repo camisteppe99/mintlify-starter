@@ -1,0 +1,149 @@
+---
+title: Configure workspace settings in Doss
+sidebarTitle: Settings
+description: Manage your workspace's general properties, security policies, IP allowlists, SSO providers, and notification defaults all from one place.
+---
+
+Workspace settings give you control over how Doss behaves for your entire organization. The settings area is accessible to Admins only and is divided into three main sections: **General** (name, slug, timezone, and language), **Security** (sessions, IP restrictions, and single sign-on), and **Notifications** (default alert preferences for the workspace). This page walks through each section in detail.
+
+To open workspace settings, click your workspace name in the top-left corner and select **Settings**, or navigate directly to **Settings → General**.
+
+## General settings
+
+General settings control the foundational properties of your workspace. Changes here affect all members.
+
+| Setting | Description | Notes |
+| --- | --- | --- |
+| Organization name | Display name shown in the Doss interface, invitation emails, and exported reports | Can be changed at any time |
+| Workspace slug | URL-safe identifier that forms part of your workspace URL | Contact support to change after initial setup |
+| Primary timezone | Default timezone for scheduling, demand planning windows, and report timestamps | Members can override in personal settings |
+| Default language | Interface language presented to new members on first login | Existing members retain their personal language selection |
+| Workspace logo | PNG or SVG image, minimum 256 × 256 px | Displayed in the sidebar, emails, and shared report headers |
+
+To update general settings:
+
+1. Go to **Settings → General**.
+2. Edit any fields you want to change.
+3. Click **Save changes**. Changes take effect immediately for all members.
+
+## Security
+
+The Security section gives you control over how members authenticate and which networks can access your workspace.
+
+<Tabs>
+  <Tab title="Session settings">
+    Session settings determine how long authenticated sessions remain valid and whether re-authentication is required after a period of inactivity.
+
+    | Setting | Default | Description |
+    | --- | --- | --- |
+    | Session duration | 24 hours | Maximum time before a member must sign in again |
+    | Idle timeout | 4 hours | Time before an inactive session is automatically ended |
+    | Enforce MFA | Off | Require all members to enroll in multi-factor authentication |
+
+    To update session settings:
+
+    1. Go to **Settings → Security → Sessions**.
+    2. Adjust the duration and timeout values using the dropdowns.
+    3. Toggle **Enforce MFA** if you want to require multi-factor authentication organization-wide.
+    4. Click **Save session settings**.
+
+    <Note>
+      When you enable **Enforce MFA**, existing members who have not enrolled are prompted to set up an authenticator app on their next login. They cannot access any workspace content until enrollment is complete.
+    </Note>
+  </Tab>
+
+  <Tab title="IP allowlist">
+    The IP allowlist restricts workspace access to specific IP addresses or CIDR ranges. When the allowlist is enabled, any login attempt or API request from an address not on the list is rejected.
+
+    To configure the IP allowlist:
+
+    1. Go to **Settings → Security → IP allowlist**.
+    2. Click **Add entry**.
+    3. Enter an IP address (e.g., `203.0.113.42`) or CIDR range (e.g., `203.0.113.0/24`).
+    4. Add an optional label to identify the entry (e.g., "New York office").
+    5. Repeat for each address or range.
+    6. Click **Enable allowlist** when your entries are complete.
+
+    <Warning>
+      Before enabling the IP allowlist, verify that your own current IP address is included. If you enable the allowlist without adding your IP, you will immediately lose access to the workspace. To recover, contact Doss support with your account email and workspace slug — recovery can take up to one business day.
+    </Warning>
+
+    **Common entries to include:**
+
+    - Your office network's egress IP address
+    - VPN server IP addresses if your team uses a VPN to access company tools
+    - Static IP addresses of CI/CD systems that call the Doss API
+    - IP ranges of any third-party services that need inbound access
+
+    To disable the allowlist entirely, click **Disable allowlist**. This immediately restores access from all IP addresses.
+  </Tab>
+
+  <Tab title="SSO">
+    Doss supports single sign-on via **SAML 2.0** and **OpenID Connect (OIDC)**. SSO is available on Business and Enterprise plans and allows members to authenticate through your existing identity provider (IdP).
+
+    ### SAML 2.0
+
+    1. Go to **Settings → Security → SSO**.
+    2. Select **SAML 2.0** and click **Configure**.
+    3. Copy the **Doss Assertion Consumer Service (ACS) URL** and **Entity ID** from the page — you will need these in your IdP.
+    4. In your IdP, create a new SAML application and paste the ACS URL and Entity ID into the appropriate fields.
+    5. Configure the following attribute mappings in your IdP:
+
+    | SAML attribute | Doss field |
+    | --- | --- |
+    | `email` | Member email (required) |
+    | `firstName` | First name |
+    | `lastName` | Last name |
+    | `role` | Workspace role (optional; maps to Admin, Member, or Viewer) |
+
+    6. Download the **IdP metadata XML** from your identity provider.
+    7. Back in Doss, click **Upload metadata** and select the XML file.
+    8. Click **Test SSO connection** to verify the configuration before enabling it.
+    9. Click **Enable SSO**.
+
+    ### OpenID Connect (OIDC)
+
+    1. Go to **Settings → Security → SSO**.
+    2. Select **OpenID Connect** and click **Configure**.
+    3. Copy the **Redirect URI** shown on the page.
+    4. In your IdP, register a new OAuth/OIDC application and add the redirect URI.
+    5. Enter the following values from your IdP into the Doss configuration form:
+
+    ```
+    Issuer URL:      https://your-idp.example.com
+    Client ID:       <from your IdP>
+    Client secret:   <from your IdP>
+    ```
+
+    6. Click **Test OIDC connection**, then click **Enable SSO**.
+
+    <Info>
+      When SSO is enabled, members can still use email and password login unless you select **Enforce SSO** in the same panel. Enforcing SSO prevents password-based login for all non-owner accounts.
+    </Info>
+  </Tab>
+</Tabs>
+
+## Notification defaults
+
+Notification defaults control which events trigger emails and in-app alerts for all workspace members. Individual members can override these defaults in their personal notification preferences.
+
+| Event category | Configurable notifications |
+| --- | --- |
+| Project activity | Member added or removed, project created or archived |
+| Integration events | Connection failed, sync completed, sync error |
+| Demand planning | Reorder point triggered, forecast deviation threshold exceeded |
+| Fulfillment | Shipment delayed, order status changed |
+| System | Scheduled maintenance windows, usage limit warnings |
+| Security | New login from unrecognized IP, MFA enrollment reminder |
+
+To configure notification defaults:
+
+1. Go to **Settings → Notifications**.
+2. Toggle each event category on or off.
+3. For categories with configurable thresholds (such as forecast deviation), enter the threshold value.
+4. Choose delivery channels: **Email**, **In-app**, or both.
+5. Click **Save notification defaults**.
+
+<Tip>
+  Keep security notifications enabled for all members regardless of their other preferences. Unexpected login alerts are one of the fastest ways to detect unauthorized access.
+</Tip>

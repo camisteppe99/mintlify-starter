@@ -1,0 +1,97 @@
+{
+  "projectType": "saas",
+  "projectName": "Doss",
+  "projectDescription": "Doss is an adaptive ERP and Operations Cloud that unifies inventory, procurement, order management, finance, and analytics into a single composable platform for consumer goods enterprises.",
+  "theme": "willow",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#050505",
+  "darkColor": "#c9c9c9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Platform",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "platform/quickstart",
+              "platform/key-concepts"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "platform/configuration/settings",
+              "platform/configuration/user-management",
+              "platform/administration/roles-permissions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Analytics",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "analytics/quickstart",
+              "analytics/connect-data"
+            ]
+          },
+          {
+            "group": "Dashboards & Reports",
+            "pages": [
+              "analytics/dashboards/create-dashboard",
+              "analytics/reports/scheduled-reports"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Integrations",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "integrations/quickstart",
+              "integrations/authentication"
+            ]
+          },
+          {
+            "group": "Connectors & Webhooks",
+            "pages": [
+              "integrations/connectors/crm",
+              "integrations/webhooks/configure"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Adaptive Resource Platform (ARP) for modular operations management",
+    "Integrated Data Platform (IDP) for unified master data",
+    "DataStudio embedded business intelligence and real-time analytics",
+    "Dossbot AI copilot for chat-driven automation",
+    "Inventory, procurement, order management, and fulfillment modules",
+    "Finance and accounting with real-time visibility",
+    "Pre-built CRM, warehouse, and SaaS connectors",
+    "Event-driven webhooks for custom automation",
+    "Role-based access control with per-project overrides",
+    "Scheduled reports delivered via email or Slack"
+  ],
+  "publicApiSurface": [
+    "GET /data-sources — List connected data sources",
+    "POST /data-sources — Connect a new data source",
+    "GET /dashboards — List dashboards",
+    "POST /dashboards — Create a dashboard",
+    "GET /reports — List saved reports",
+    "POST /reports/schedules — Create a scheduled report delivery",
+    "POST /integrations/connectors — Register a connector",
+    "POST /integrations/webhooks/endpoints — Register a webhook endpoint",
+    "GET /workspace/members — List workspace members",
+    "POST /workspace/members/invite — Invite a member",
+    "GET /workspace/roles — List roles and permissions",
+    "POST /workspace/roles — Create a custom role"
+  ]
+}

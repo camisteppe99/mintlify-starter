@@ -1,0 +1,70 @@
+---
+title: Create and organize a dashboard in Doss
+description: Build a DataStudio dashboard from scratch—add charts from connected sources, arrange them on a drag-and-drop grid, and control auto-refresh and duplication.
+sidebarTitle: Create dashboard
+---
+
+Dashboards in DataStudio are flexible canvases that let you combine charts from multiple data sources into a single view. Each dashboard sits on a 12-column grid, and every chart is independently configurable—you can mix a Salesforce revenue chart with a PostgreSQL inventory chart on the same board. This page covers how to create a new dashboard, populate it with charts, rearrange the layout, and manage dashboard-level settings.
+
+## Create a new dashboard
+
+1. In the left sidebar, go to **Analytics → Dashboards**.
+2. Click **New dashboard**.
+3. Enter a name and click **Create**.
+
+The dashboard opens in edit mode. You will see an empty 12-column grid and a toolbar along the top.
+
+## Add a chart
+
+Each chart on a dashboard is configured independently and can draw from any connected data source.
+
+1. Click **Add chart** in the toolbar.
+2. In the chart configuration panel, select a **Chart type**:
+   - **Bar** — compare values across categories.
+   - **Line** — show trends over time.
+   - **Number card** — display a single metric prominently.
+   - Other types (area, pie, scatter, table) are available depending on your plan.
+3. Choose a **Data source** from the dropdown. All sources you have connected in **Analytics → Data sources** appear here.
+4. Write your query in the SQL editor, or use the visual query builder if your source type supports it. The results preview updates as you type.
+5. Configure the chart's appearance: axis labels, legend position, color palette, and any filters you want applied at the chart level.
+6. Click **Save chart**. The chart is added to the dashboard grid in an available position.
+
+<Info>
+  Chart configuration is saved separately from dashboard layout. You can edit a chart's query or appearance at any time without affecting other charts or the saved layout arrangement.
+</Info>
+
+<Tip>
+  To edit an existing chart, hover over it and click the pencil icon that appears in the top-right corner of the chart tile.
+</Tip>
+
+## Arrange the layout
+
+Charts sit on a 12-column drag-and-drop grid. You can move and resize any chart independently.
+
+1. Click **Edit layout** in the toolbar. The grid enters layout editing mode, and each chart tile shows a grab handle.
+2. **Move** a chart by dragging its grab handle to a new position on the grid.
+3. **Resize** a chart by dragging any corner or edge handle. Charts snap to column boundaries.
+4. When you are satisfied with the arrangement, click **Save layout** in the toolbar.
+
+<Warning>
+  If you navigate away from the dashboard without clicking **Save layout**, your layout changes are discarded. Chart content and configuration are unaffected, but the visual arrangement reverts to the last saved state.
+</Warning>
+
+## Dashboard settings
+
+Open the **⋯** (more options) menu in the top-right corner of the dashboard to access the following settings.
+
+| Setting | Description |
+|---------|-------------|
+| **Rename** | Change the dashboard's display name. The URL slug updates automatically. |
+| **Duplicate** | Create a copy of the dashboard, including all charts and their configuration. Layout is also copied. |
+| **Auto-refresh** | Set the dashboard to reload all chart data automatically. Available intervals: **30 seconds**, **1 minute**, **5 minutes**. Select **Off** to disable. |
+| **Delete** | Permanently delete the dashboard and remove it from the sidebar. Charts are deleted along with the dashboard and cannot be recovered. |
+
+<Warning>
+  Deleting a dashboard is permanent. If you want to preserve the charts, duplicate the dashboard before deleting it.
+</Warning>
+
+## Share a dashboard
+
+Once your dashboard is ready, click **Share** in the top-right corner to copy a shareable link or generate an embed code. Recipients with the link and appropriate workspace permissions can view the live dashboard. For embed code usage, paste the generated `<iframe>` snippet into any webpage or internal tool.

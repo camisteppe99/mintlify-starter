@@ -1,0 +1,90 @@
+---
+title: Schedule and deliver reports automatically
+description: Set up recurring report delivery from DataStudio—configure frequency and recipients for email or Slack, then manage, pause, or remove active schedules.
+sidebarTitle: Scheduled reports
+---
+
+DataStudio lets you schedule any saved report to be delivered automatically on a recurring basis, so your team receives fresh data without having to open the platform. You can send reports to individual email addresses, distribution lists, or Slack channels, and control the delivery contents independently for each schedule. This page explains how to create a schedule, what recipients receive, and how to manage existing subscriptions.
+
+## Create a schedule
+
+<Steps>
+  <Step title="Open the saved report">
+    In the left sidebar, go to **Analytics → Reports** and click the report you want to schedule. The report must be saved before you can schedule delivery.
+  </Step>
+
+  <Step title="Open the Schedule delivery panel">
+    Click the **⋯** (more options) menu in the top-right corner of the report and select **Schedule delivery**. The scheduling panel opens on the right side of the screen.
+  </Step>
+
+  <Step title="Set the delivery frequency">
+    Choose how often the report should be sent:
+
+    | Frequency | Options |
+    |-----------|---------|
+    | **Daily** | Choose a time of day and timezone. Delivered every day at that time. |
+    | **Weekly** | Choose a day of the week and a time. Delivered once per week. |
+    | **Monthly** | Choose a day of the month (1–28) and a time. Delivered once per month on that date. |
+
+    DataStudio generates a fresh snapshot of the report at each scheduled delivery time.
+  </Step>
+
+  <Step title="Configure recipients">
+    Add the people or channels that should receive the report. You can add multiple recipients and mix delivery channels within a single schedule. See [Recipients](#recipients) below for details on each channel type.
+  </Step>
+
+  <Step title="Save the schedule">
+    Click **Save schedule**. The schedule becomes active immediately. The next delivery runs at the next occurrence of the frequency you configured.
+  </Step>
+</Steps>
+
+## Recipients
+
+<Tabs>
+  <Tab title="Email">
+    Enter one or more email addresses, separated by commas or line breaks. Each address receives an individual email.
+
+    Each email delivery includes:
+
+    - **Summary** — a brief description of the report, its name, and the delivery timestamp.
+    - **Inline preview** — a rendered snapshot of the report's charts and tables, visible directly in the email body without opening any links.
+    - **Download link** — a time-limited link to download the full report from DataStudio.
+    - **CSV attachment** (optional) — enable **Attach CSV** in the schedule settings to include raw tabular data as a `.csv` file attachment.
+
+    <Tip>
+      Use a distribution list or group email address to reach a team without adding every individual separately. Anyone added to the distribution list later will automatically receive future deliveries.
+    </Tip>
+  </Tab>
+  <Tab title="Slack">
+    Enter the name of the Slack channel where the report should be posted (for example, `#analytics` or `#weekly-ops`).
+
+    <Info>
+      Slack delivery requires the Doss Slack integration to be installed in your workspace. Go to **Settings → Integrations → Slack** to connect your Slack workspace before adding Slack recipients to a schedule. You must be a Slack workspace admin or have permission to install apps.
+    </Info>
+
+    The Slack message includes:
+
+    - The report name, delivery timestamp, and a link back to the live report in DataStudio.
+    - A chart image preview rendered inline in the Slack message (one image per chart, up to six charts).
+    - A **View full report** button that opens the report in DataStudio.
+
+    Slack delivery does not support CSV attachments. To distribute raw data, add an email recipient alongside the Slack channel.
+  </Tab>
+</Tabs>
+
+## Manage subscriptions
+
+View and manage all active schedules for a report by opening the report and clicking **⋯ → Manage schedules**. Each schedule is listed with its frequency, next run time, and recipient count.
+
+| Action | How to use it |
+|--------|---------------|
+| **Pause** | Temporarily stop deliveries without deleting the schedule. Click **Resume** to restart at the next scheduled occurrence. |
+| **Edit** | Change the frequency, delivery time, recipients, or delivery channel of an existing schedule. |
+| **Run now** | Trigger an immediate delivery outside the regular schedule. Useful for testing or when stakeholders need the latest data before the next scheduled send. |
+| **Delete** | Permanently remove the schedule. Existing recipients are not notified. Past deliveries are unaffected. |
+
+### Unsubscribing and removing recipients
+
+Every scheduled email includes an **Unsubscribe** link in the footer. When a recipient clicks it, they are removed from that specific schedule only—other schedules for the same report are not affected. Admins can also remove any recipient manually by editing the schedule and deleting their address.
+
+Slack channel members cannot self-unsubscribe. To stop Slack deliveries, an Admin or the schedule owner must edit or delete the schedule.

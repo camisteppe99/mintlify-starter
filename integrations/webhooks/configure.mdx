@@ -1,0 +1,131 @@
+---
+title: "Configure webhooks to receive Doss events"
+description: "Register an HTTPS endpoint, subscribe to workspace events, and verify HMAC-SHA256 signatures so your systems receive real-time notifications from Doss."
+sidebarTitle: "Configure"
+---
+
+Doss webhooks deliver HTTP POST requests to an HTTPS endpoint you control whenever specific events occur in your workspace — such as a record being created, updated, or a sync completing. Unlike polling, webhooks push data to you as it happens, which makes them well-suited for triggering downstream automation, keeping external systems in sync, or building audit trails. This page covers the full setup process: creating a compliant endpoint, registering it in Doss, selecting events, verifying that payloads are genuine, and sending a test payload to confirm everything is wired up correctly.
+
+## Steps
+
+<Steps>
+  <Step title="Create your endpoint URL">
+    Before registering anything in Doss, you need an HTTPS endpoint that is ready to receive POST requests.
+
+    Your endpoint must meet the following requirements:
+
+    - **HTTPS only.** Doss does not deliver to plain HTTP endpoints.
+    - **Return a 2xx status code within 10 seconds.** If your endpoint does not respond in time, Doss treats the delivery as failed and retries with exponential backoff.
+    - **Acknowledge first, process asynchronously.** Return a `200 OK` response immediately after receiving the request, then handle the payload in a background job or queue. If your processing logic takes longer than 10 seconds, your endpoint will time out even if it eventually succeeds.
+
+    <Info>
+      If you need a temporary endpoint for testing, tools like [Webhook.site](https://webhook.site) or a locally tunneled server (for example, using ngrok) let you inspect incoming payloads without deploying a production service.
+    </Info>
+  </Step>
+
+  <Step title="Register your endpoint in Doss">
+    1. In the Doss left sidebar, navigate to **Integrations**.
+    2. Select the **Webhooks** tab.
+    3. Click **Add endpoint**.
+    4. Enter your endpoint URL in the **URL** field.
+    5. Optionally, add a human-readable **Description** to help identify this endpoint later.
+    6. Click **Save**. Doss generates a signing secret for this endpoint. Copy the secret immediately and store it somewhere safe — it is only shown once.
+  </Step>
+
+  <Step title="Select events to subscribe to">
+    After saving the endpoint, Doss shows you the full list of available workspace events organized by category.
+
+    1. Browse the event categories (for example, **Records**, **Syncs**, **Users**, **Billing**).
+    2. Check the box next to each event type you want this endpoint to receive.
+    3. Click **Save subscriptions**.
+
+    <Tip>
+      Subscribe only to the events your integration actually consumes. Each additional subscription increases the volume of POST requests your endpoint must handle, and Doss rate-limits retries on endpoints that fail frequently.
+    </Tip>
+
+    You can add or remove event subscriptions at any time from the endpoint's detail page without interrupting delivery for events you are already subscribed to.
+  </Step>
+
+  <Step title="Verify the webhook signature">
+    Every request Doss sends to your endpoint includes an `X-Signature-256` header. The value is an HMAC-SHA256 digest of the raw request body, signed with your endpoint's secret, prefixed with `sha256=`.
+
+    Verify this signature before processing any payload. If the signature does not match, reject the request — it may have been tampered with or sent by a third party.
+
+    ```python
+    import hmac
+    import hashlib
+
+    def verify_signature(payload_body, secret, signature_header):
+        expected = hmac.new(
+            secret.encode(),
+            payload_body,
+            hashlib.sha256
+        ).hexdigest()
+        return hmac.compare_digest(f"sha256={expected}", signature_header)
+    ```
+
+    Call this function before doing anything else with the request body:
+
+    ```python
+    from flask import Flask, request, abort
+
+    app = Flask(__name__)
+    WEBHOOK_SECRET = "your_endpoint_secret_here"
+
+    @app.route("/webhook", methods=["POST"])
+    def webhook():
+        signature = request.headers.get("X-Signature-256", "")
+        if not verify_signature(request.data, WEBHOOK_SECRET, signature):
+            abort(403)
+
+        # Acknowledge immediately
+        payload = request.get_json()
+        # Enqueue payload for async processing (e.g., push to a task queue)
+        return "", 200
+    ```
+
+    <Warning>
+      Never log, hardcode, or commit your endpoint secret to source control. If your secret is exposed, rotate it immediately — see [Rotating your endpoint secret](#rotating-your-endpoint-secret) below. Any delivery that reaches your endpoint after rotation will be signed with the new secret, so update your verification logic before rotating to avoid rejecting legitimate requests during the transition.
+    </Warning>
+
+    **Key points about signature verification:**
+
+    - Always compute the HMAC over the **raw request body bytes**, not a parsed or re-serialized version. Parsing and re-serializing JSON can change whitespace or field order, causing the digest to differ.
+    - Use `hmac.compare_digest` (or your language's equivalent constant-time comparison) instead of `==` to prevent timing attacks.
+    - The `X-Signature-256` header value includes the `sha256=` prefix. Include it in the comparison, or strip it from both sides consistently.
+  </Step>
+
+  <Step title="Test with a sample payload">
+    1. On the endpoint detail page, click **Send test payload**.
+    2. Select an event type from the dropdown to use as the test payload.
+    3. Click **Send**. Doss delivers a sample payload to your endpoint and shows you the response status code and latency.
+    4. If your endpoint returns `200`, the test was successful. If it returns an error, check the **Recent deliveries** log on the endpoint detail page for the full request and response bodies to help diagnose the problem.
+
+    <Note>
+      Test payloads contain synthetic data, not real records from your workspace. Use them to validate your signature verification logic and ensure your endpoint is reachable, not to test business logic that depends on real data shapes.
+    </Note>
+  </Step>
+</Steps>
+
+## Rotating your endpoint secret
+
+If your endpoint secret is exposed or you want to rotate it as part of a regular security cadence:
+
+1. Navigate to **Integrations → Webhooks** and click on the endpoint.
+2. Click **Rotate secret**.
+3. Copy the new secret and update your endpoint's environment variable or secrets manager entry before saving.
+4. Click **Confirm rotation**. Doss immediately begins signing new deliveries with the new secret. Deliveries already in-flight use the old secret.
+
+<Warning>
+  Update your verification logic with the new secret before confirming the rotation. If there is a gap between rotation and your deployment, your endpoint will reject incoming deliveries because the signature will not match. Deploy your updated secret first, then rotate.
+</Warning>
+
+## Delivery retries and failure handling
+
+If your endpoint does not return a 2xx response within 10 seconds, Doss marks the delivery as failed and retries on an exponential backoff schedule: after 5 seconds, 30 seconds, 2 minutes, 10 minutes, and 30 minutes. If all five attempts fail, the delivery is marked as permanently failed and no further retries are made.
+
+You can view all delivery attempts — including request headers, request body, response code, and response body — in the **Recent deliveries** log on the endpoint detail page. You can also manually replay any failed delivery from this log.
+
+<Info>
+  Doss does not guarantee delivery order. If your downstream processing depends on events being handled in chronological order, use the `created_at` timestamp in the payload to sort events on your end.
+</Info>

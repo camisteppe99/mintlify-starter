@@ -1,0 +1,110 @@
+---
+title: "Doss platform: workspaces, projects, and roles"
+sidebarTitle: Key concepts
+description: Learn the fundamental building blocks of Doss — workspaces, projects, member roles, and API credentials — and how they relate to each other.
+---
+
+Before configuring Doss or inviting your team, it helps to understand the structural model that underpins the entire platform. Doss organizes all activity around a hierarchy of workspaces and projects, with a role system that controls what each person can see and do. This page explains those concepts and clarifies how they interact so you can make informed decisions about your setup.
+
+## Workspaces
+
+A workspace is the top-level container for your organization in Doss. Everything — projects, members, settings, billing, and API credentials — lives inside a single workspace. When you create a Doss account for your company, you are creating a workspace.
+
+Each workspace has a **unique slug**: a short, URL-safe identifier you choose during setup (for example, `acme-corp`). The slug appears in your workspace URL and in some API paths, so choose something short and stable.
+
+Key properties of a workspace:
+
+| Property | Description |
+| --- | --- |
+| Name | Display name shown in the Doss interface and emails |
+| Slug | Unique, URL-safe identifier; cannot be changed without contacting support |
+| Timezone | Default timezone for scheduling, reporting, and demand planning |
+| Language | Default interface language for all members (overridable per user) |
+| Owner | The account that created the workspace; has permanent Admin access |
+
+<Note>
+  A single Doss account can belong to multiple workspaces — for example, if you consult for several organizations. Use the workspace switcher in the top-left corner to move between them.
+</Note>
+
+## Projects
+
+A project is the primary unit of work within a workspace. You use projects to organize operations, data pipelines, and analytics by business unit, product line, geography, or any structure that fits your organization.
+
+Each project:
+
+- Has its own **integrations** (data sources connected through the IDP).
+- Has its own **members list**, which may be a subset of workspace members.
+- Supports **per-project role overrides** — a member can have different permissions at the project level than at the workspace level.
+
+Projects map to Doss product areas:
+
+| Project type | Primary Doss product |
+| --- | --- |
+| Operations | ARP (inventory, procurement, orders, fulfillment, warehouse) |
+| Data | IDP (master data, integrations, data pipelines) |
+| Analytics | DataStudio (dashboards, embedded BI, real-time reporting) |
+| General | Mixed or exploratory workloads |
+
+## Members and roles
+
+Every person who accesses your workspace is a **member**. Members are assigned a role that determines what they can view and modify. Doss ships with three built-in roles.
+
+### Built-in role comparison
+
+| Permission | Admin | Member | Viewer |
+| --- | :---: | :---: | :---: |
+| View all projects | ✓ | ✓ | ✓ |
+| Create and delete projects | ✓ | | |
+| Edit project settings | ✓ | ✓ | |
+| Manage integrations | ✓ | ✓ | |
+| View reports and dashboards | ✓ | ✓ | ✓ |
+| Create and edit reports | ✓ | ✓ | |
+| Invite and remove members | ✓ | | |
+| Manage roles and permissions | ✓ | | |
+| Access workspace settings | ✓ | | |
+| Manage API credentials | ✓ | | |
+| View billing and usage | ✓ | | |
+| Use Dossbot (AI copilot) | ✓ | ✓ | |
+
+<Info>
+  Project-level role overrides take precedence over workspace-level roles. If a member holds the Viewer role at the workspace level but is assigned the Member role on a specific project, they have Member-level permissions within that project while remaining a Viewer everywhere else. This lets you grant elevated access to individuals without promoting them globally.
+</Info>
+
+### Custom roles
+
+On Business and Enterprise plans, you can define up to 20 custom roles with granular permission sets. Custom roles are created in **Settings → Roles & permissions** and can be applied at both the workspace and project level. See [Roles and permissions](/platform/administration/roles-permissions) for the full breakdown.
+
+## API credentials
+
+Doss API credentials authenticate programmatic access to your workspace data and operations. Credentials are **scoped to the workspace** and are not project-specific.
+
+Each credential set has:
+
+| Property | Description |
+| --- | --- |
+| Name | Human-readable label (e.g., "Reporting integration key") |
+| Client ID | Public identifier included in API requests |
+| Client secret | Private key; shown only once at creation time |
+| Access type | **Read-only** or **Read-write** |
+| Created by | The Admin who generated the credential |
+
+<Warning>
+  Store your client secret immediately after creation. Doss does not display it again. If a secret is lost or compromised, rotate it immediately from **Settings → API credentials**.
+</Warning>
+
+Use **read-only** credentials for integrations that pull data — analytics tools, monitoring dashboards, or reporting pipelines. Use **read-write** credentials only when the integration needs to create or modify records, such as a fulfillment system posting shipment confirmations back to Doss.
+
+## How the concepts fit together
+
+```
+Workspace (acme-corp)
+├── Settings (general, security, notifications)
+├── Members (Alice: Admin, Bob: Member, Carol: Viewer)
+├── API credentials (read-only, read-write)
+└── Projects
+    ├── North America Operations  ← Bob has Member override; Carol has Member override
+    ├── EU Data Platform          ← default roles apply
+    └── Executive Analytics       ← Carol has Viewer; no Member access granted
+```
+
+With this hierarchy in mind, you are ready to configure your workspace and structure your team. Start with [workspace settings](/platform/configuration/settings) or jump straight to [inviting members](/platform/configuration/user-management).

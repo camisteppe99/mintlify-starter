@@ -1,0 +1,93 @@
+---
+title: Connect a data source to Doss Analytics
+description: Link a database, data warehouse, or SaaS tool to DataStudio—covering every supported source, all connection fields, and how to pick the right sync mode.
+sidebarTitle: Connect data
+---
+
+DataStudio can pull data from a wide range of sources—relational databases you manage, cloud data warehouses, and the SaaS platforms your team already uses. This page lists every supported source type, explains each connection setting, and helps you choose a sync frequency that balances freshness against load on your source system.
+
+## Supported sources
+
+<Tabs>
+  <Tab title="Databases">
+    Connect directly to a relational database running on your infrastructure or a managed cloud service.
+
+    | Source | Notes |
+    |--------|-------|
+    | PostgreSQL | Versions 12 and later. Logical replication supported for real-time mode. |
+    | MySQL / MariaDB | MySQL 5.7+, MariaDB 10.3+. Use the MySQL connector for both. |
+    | SQL Server | SQL Server 2016 and later. Windows and SQL Server authentication both supported. |
+    | SQLite | File-based databases only. Provide a path or upload the file directly. |
+    | Oracle | Oracle Database 12c and later. Requires the Oracle JDBC driver to be available on your host. |
+
+  </Tab>
+  <Tab title="Data warehouses">
+    Connect to a cloud-hosted analytical store for high-volume or pre-aggregated data.
+
+    | Source | Notes |
+    |--------|-------|
+    | Snowflake | Provide your account identifier in `<org>-<account>` format. |
+    | BigQuery | Authenticate with a Google service account JSON key. |
+    | Amazon Redshift | Uses the PostgreSQL wire protocol. Provide your Redshift cluster endpoint. |
+    | Databricks | Connect via an HTTP path to a SQL warehouse or all-purpose cluster. |
+    | ClickHouse | HTTP interface supported. Cloud and self-hosted clusters both work. |
+
+  </Tab>
+  <Tab title="SaaS tools">
+    Pull data from third-party platforms using OAuth or API keys—no database credentials needed.
+
+    | Source | Authentication |
+    |--------|---------------|
+    | Salesforce | OAuth 2.0. You'll be redirected to Salesforce to authorize access. |
+    | HubSpot | OAuth 2.0. Requires a HubSpot account with API access enabled. |
+    | Stripe | API key. Use a restricted key scoped to read-only permissions. |
+    | Google Analytics | OAuth 2.0. Connect a Google account with access to your GA4 property. |
+    | Zendesk | API token. Generate a token under **Zendesk Admin → Apps and integrations → APIs**. |
+
+  </Tab>
+</Tabs>
+
+## Connection settings
+
+When you add a data source, the form presents fields based on your source type. The table below describes every available field.
+
+| Field | Description |
+|-------|-------------|
+| **Source name** | A display name you choose. Used in the data source list and chart configuration panels. |
+| **Source type** | The database engine or SaaS platform you are connecting to. |
+| **Host / URL** | The hostname, IP address, or HTTPS endpoint of your source. For SaaS tools, this is pre-filled and read-only. |
+| **Port** | The TCP port your database listens on. Defaults are pre-filled (e.g., 5432 for PostgreSQL, 3306 for MySQL). |
+| **Database / Schema** | The specific database or schema DataStudio should use. Some warehouse sources use a schema or dataset name instead. |
+| **Username / API key** | The database user or API key DataStudio authenticates with. Use a dedicated read-only account where possible. |
+| **Password / Secret** | The password for the database user, or the secret/token paired with your API key. Stored encrypted at rest. |
+| **SSL mode** | Controls whether the connection is encrypted. Options: **Disable**, **Require**, **Verify CA**, **Verify full**. Recommended: **Require** or higher for production sources. |
+
+<Warning>
+  Store credentials for a dedicated, read-only database user rather than an administrative account. DataStudio only needs SELECT permissions on the tables or views you plan to query.
+</Warning>
+
+## Sync frequency
+
+Sync mode determines how DataStudio retrieves data from your source. Choose the mode that matches your freshness requirements and the load capacity of your source system.
+
+### Real-time
+
+Queries run directly against your source on every chart load or dashboard refresh. Data is always current, but every view generates a query against your source. Best for low-latency dashboards where data changes frequently and your source can handle concurrent read traffic.
+
+### Scheduled sync
+
+DataStudio fetches and caches a snapshot of your data on a recurring schedule. You can choose from four intervals: **every 15 minutes**, **every hour**, **every 6 hours**, or **daily**. Charts load instantly from the cache, and your source receives queries only at sync time. Best for high-volume sources or dashboards shared with a large audience.
+
+<Info>
+  Free plan workspaces support scheduled sync at the **daily** interval only. Upgrade to a paid plan to unlock 15-minute, hourly, and 6-hour sync intervals, as well as real-time mode.
+</Info>
+
+### Manual
+
+DataStudio does not fetch new data automatically. You trigger a sync by clicking **Sync now** on the data source detail page. Useful during initial setup, for archival data that rarely changes, or when you want precise control over when queries hit your source.
+
+## Test and save a connection
+
+After filling in all required fields, click **Test connection**. DataStudio opens a connection to your source and runs a lightweight query to verify access. A green checkmark confirms success; an error message identifies what to fix.
+
+Once the test passes, click **Save**. The data source appears in **Analytics → Data sources** with a status badge showing the last successful sync time or **Live** for real-time connections.

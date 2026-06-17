@@ -1,0 +1,125 @@
+---
+title: "Connect and sync your CRM with Doss"
+description: "Connect Salesforce, HubSpot, Pipedrive, Zoho CRM, or Microsoft Dynamics 365 to Doss—configure object selection, field mapping, and sync frequency."
+sidebarTitle: "CRM"
+---
+
+Doss CRM connectors pull contact, company, deal, and activity data from your sales platform into the Doss data model, where it becomes available to operational workflows, reporting, and other integrations you have configured. This page covers all five supported CRM platforms, walks through the complete setup process, and explains how to use the field mapping editor and sync interval controls so that the data arriving in Doss matches exactly what your team needs.
+
+## Supported CRM platforms
+
+<CardGroup cols={3}>
+  <Card title="Salesforce" icon="cloud">
+    Connects via OAuth 2.0 or API key. Supports real-time sync through Salesforce Platform Events.
+  </Card>
+  <Card title="HubSpot" icon="hubspot">
+    Connects via OAuth 2.0. Supports real-time sync through HubSpot webhooks.
+  </Card>
+  <Card title="Pipedrive" icon="arrow-up-right">
+    Connects via API key. Supports scheduled sync at 15-minute, hourly, or daily intervals.
+  </Card>
+  <Card title="Zoho CRM" icon="z">
+    Connects via OAuth 2.0. Supports scheduled sync at 15-minute, hourly, or daily intervals.
+  </Card>
+  <Card title="Microsoft Dynamics 365" icon="microsoft">
+    Connects via OAuth 2.0 or service account. Supports scheduled sync at 15-minute, hourly, or daily intervals.
+  </Card>
+</CardGroup>
+
+## Setup steps
+
+<Steps>
+  <Step title="Connect your CRM">
+    1. In the Doss left sidebar, navigate to **Integrations → Catalog**.
+    2. Select the **CRM** category, then click the card for your CRM platform.
+    3. Click **Connect** to open the setup wizard.
+    4. Complete the authentication step for your CRM:
+
+    <Tabs>
+      <Tab title="Salesforce">
+        Click **Authorize with Salesforce**. You will be redirected to Salesforce to log in and approve the requested permissions. Doss requires access to read and write standard and custom objects in your org. After you approve, Doss stores your OAuth tokens securely and redirects you back to the setup wizard.
+      </Tab>
+      <Tab title="HubSpot">
+        Click **Authorize with HubSpot**. You will be redirected to HubSpot to select the portal you want to connect and approve access. Doss requests scopes for contacts, companies, deals, and the webhooks API. After approval, you are returned to the setup wizard automatically.
+      </Tab>
+      <Tab title="Pipedrive">
+        Paste your Pipedrive API token into the **API Key** field. You can find your token in Pipedrive under **Settings → Personal preferences → API**. Click **Verify** to confirm Doss can reach your account, then click **Next**.
+      </Tab>
+      <Tab title="Zoho CRM">
+        Click **Authorize with Zoho**. Select your Zoho data center region from the dropdown before clicking **Authorize** — selecting the wrong region will cause authentication to fail even if your credentials are correct.
+      </Tab>
+      <Tab title="Microsoft Dynamics 365">
+        Enter your Dynamics 365 organization URL (for example, `https://yourorg.crm.dynamics.com`), then click **Authorize**. You will be redirected to Microsoft to sign in with your Azure AD credentials and approve the permissions Doss requires.
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Select objects to sync">
+    After authenticating, Doss displays the list of objects available in your CRM. Select the checkboxes next to the objects you want to sync into Doss:
+
+    | Object | Description |
+    |---|---|
+    | **Contacts** | Individual people records, including name, email, phone, and owner |
+    | **Companies** | Organization or account records |
+    | **Deals** | Opportunities or pipelines |
+    | **Activities** | Calls, emails, meetings, and tasks |
+    | **Custom objects** | Any non-standard objects you have defined in your CRM |
+
+    <Info>
+      You can always add or remove synced objects later from the integration detail page. Removing an object stops future syncs for that object but does not delete records that have already been imported into Doss.
+    </Info>
+
+    Click **Next** to continue to field mapping.
+  </Step>
+
+  <Step title="Configure field mapping">
+    The field mapping editor opens automatically for each object you selected. See the [Field mapping editor](#field-mapping-editor) section below for a detailed walkthrough.
+
+    After completing the mapping for all selected objects, click **Save all mappings**.
+  </Step>
+
+  <Step title="Run the initial sync">
+    Click **Run initial sync** to import all existing records from your CRM into Doss. The time this takes depends on the number of records in your CRM — the status bar on the integration detail page shows progress in real time.
+
+    Once the initial sync completes, Doss switches to the sync interval you configured and keeps your data up to date automatically.
+
+    <Tip>
+      For large CRMs with hundreds of thousands of records, consider running the initial sync outside business hours to minimize the impact on API rate limits in your CRM.
+    </Tip>
+  </Step>
+</Steps>
+
+## Field mapping editor
+
+The field mapping editor lets you control exactly which fields from your CRM are written to which fields in the Doss data model.
+
+**How to use the editor:**
+
+1. The left column lists all fields available on the CRM object you are mapping. The right column lists the available destination fields in Doss.
+2. Drag a field from the left column and drop it onto the matching destination field in the right column. A line appears connecting the two fields to confirm the mapping.
+3. Repeat for each field you want to sync.
+4. Fields you leave unmapped are silently ignored — Doss never imports data into a field unless you explicitly create a mapping for it.
+5. Click **Save mapping** to confirm your configuration for that object.
+
+<Note>
+  If a field in your CRM does not have a direct equivalent in the Doss data model, you can map it to a custom field. Navigate to **Settings → Data model → Custom fields** to create one before opening the field mapping editor.
+</Note>
+
+You can return to the field mapping editor at any time from the integration detail page. Changes take effect on the next sync after you save.
+
+## Sync intervals
+
+Doss offers four sync interval options. The available intervals depend on your CRM platform.
+
+| Interval | How it works | Available for |
+|---|---|---|
+| **Real-time** | Your CRM pushes change events to Doss via webhook as records are created or updated. Latency is typically under 30 seconds. | Salesforce, HubSpot |
+| **Every 15 minutes** | Doss polls your CRM API for new and modified records every 15 minutes. | All platforms |
+| **Hourly** | Doss polls your CRM API once per hour. | All platforms |
+| **Daily** | Doss polls your CRM API once per day at the time you specify. | All platforms |
+
+To change the sync interval, open the integration detail page and click **Edit settings → Sync interval**.
+
+<Warning>
+  Real-time sync requires that your CRM's webhook or event infrastructure is configured to point at Doss. For Salesforce, Doss automatically registers a Platform Event subscriber when you authenticate. For HubSpot, Doss registers a webhook subscription. If you manually delete these subscriptions in your CRM, real-time sync will stop and you will need to reconnect the integration to recreate them.
+</Warning>

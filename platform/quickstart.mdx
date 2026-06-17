@@ -1,0 +1,118 @@
+---
+title: Get started with the Doss platform
+sidebarTitle: Quickstart
+description: A step-by-step guide to creating your organization, configuring your workspace, inviting teammates, and launching your first Doss project.
+---
+
+The Doss quickstart walks you through everything required to go from a fresh account to a fully configured workspace with at least one project running. By the end of this guide your organization will be set up with the correct settings, your team will have access, and you will be ready to connect data sources through the Integrated Data Platform or begin modeling operations in the Adaptive Resource Platform.
+
+## Before you begin
+
+Make sure you have the following before starting:
+
+- A verified Doss account. If you do not have one, sign up at [doss.com](https://doss.com).
+- Admin access to your organization's identity provider if you plan to configure SSO during setup.
+- The email addresses of the teammates you want to invite in the first round.
+- A clear understanding of which Doss products your team will use — ARP, IDP, DataStudio, or Dossbot — so you can structure your first project appropriately.
+
+<Info>
+  You must be the organization owner or an Admin to complete the steps in this guide. If you received an invitation from a colleague, ask them to walk through setup first.
+</Info>
+
+## Set up your organization
+
+<Steps>
+  <Step title="Create your workspace">
+    After signing in for the first time, Doss prompts you to create a workspace. Your workspace is the top-level container for all of your organization's projects, members, and settings.
+
+    1. Enter your **Organization name**. This is the display name visible to all members.
+    2. Choose a **workspace slug** — a short, URL-safe identifier (for example, `acme-corp`). The slug forms part of your workspace URL and cannot be changed without contacting support.
+    3. Select your **Primary timezone**. Doss uses this timezone as the default for scheduling, reporting, and demand planning windows.
+    4. Click **Create workspace**.
+
+    <Tip>
+      Choose a slug that reflects your company name or brand. Short slugs are easier to share in API credentials and webhook configurations.
+    </Tip>
+  </Step>
+
+  <Step title="Configure general settings">
+    With your workspace created, complete the initial configuration before inviting teammates.
+
+    1. Navigate to **Settings → General**.
+    2. Confirm your organization name and slug are correct.
+    3. Set your **Default language** for the workspace interface.
+    4. Upload a **workspace logo** (PNG or SVG, minimum 256 × 256 px) so teammates can identify the workspace easily.
+    5. Click **Save changes**.
+
+    <Note>
+      Language and timezone settings are workspace-wide defaults. Individual members can override timezone in their personal profile settings.
+    </Note>
+  </Step>
+
+  <Step title="Invite your teammates">
+    Bring your team into the workspace so they can collaborate on projects.
+
+    1. Go to **Settings → Members**.
+    2. Click **Invite members**.
+    3. Enter one or more email addresses, separated by commas.
+    4. Select the workspace-level role for each invitee: **Admin**, **Member**, or **Viewer**.
+    5. Click **Send invitations**.
+
+    Doss sends each address an invitation email containing a secure link. Links expire after **72 hours**. If a teammate misses the window, you can resend the invitation from the Members list.
+
+    <Info>
+      If you need to invite more than ten people at once, use the bulk CSV import. See [Invite and manage team members](/platform/configuration/user-management) for the file format and upload steps.
+    </Info>
+  </Step>
+
+  <Step title="Create your first project">
+    Projects are the primary unit of work in Doss. Each project scopes a set of operations, data connections, and team members to a specific business unit, product line, or workflow.
+
+    1. From the workspace home, click **New project**.
+    2. Enter a **Project name** and optional description.
+    3. Choose a **project type** that matches your initial use case:
+
+    | Project type | Best for |
+    | --- | --- |
+    | Operations | ARP modules — inventory, procurement, fulfillment, warehouse |
+    | Data | IDP integrations and master data management |
+    | Analytics | DataStudio dashboards and embedded BI |
+    | General | Mixed workloads or exploratory work |
+
+    4. Assign project members. You can grant per-project role overrides here — for example, give a teammate the Viewer role at the workspace level but the Member role for this specific project.
+    5. Click **Create project**.
+  </Step>
+
+  <Step title="Connect your first data source">
+    With a project created, connect at least one data source through the Integrated Data Platform so Doss has something to work with.
+
+    1. Open your project and click **Integrations** in the left sidebar.
+    2. Select **Add integration**.
+    3. Browse or search the integration catalog (hundreds of connectors are available, including ERP systems, e-commerce platforms, 3PLs, and financial tools).
+    4. Follow the connector-specific authentication steps. Most connectors use OAuth 2.0 or API key authentication.
+    5. Click **Test connection** to verify the credentials, then click **Save**.
+
+    <Tip>
+      If your organization uses a custom or proprietary system, use the **REST API connector** or the **Flat file (CSV/SFTP)** connector as a starting point while a native integration is being configured.
+    </Tip>
+  </Step>
+</Steps>
+
+## Next steps
+
+Now that your workspace is running and your first project is set up, explore the following areas:
+
+<CardGroup cols={2}>
+  <Card title="Key concepts" icon="lightbulb" href="/platform/key-concepts">
+    Understand workspaces, projects, roles, and API credentials before going deeper into configuration.
+  </Card>
+  <Card title="Workspace settings" icon="gear" href="/platform/configuration/settings">
+    Configure security policies, SSO, IP allowlists, and notification defaults.
+  </Card>
+  <Card title="Roles and permissions" icon="shield" href="/platform/administration/roles-permissions">
+    Learn the built-in roles, create custom roles, and set per-project overrides.
+  </Card>
+  <Card title="User management" icon="users" href="/platform/configuration/user-management">
+    Invite teammates in bulk, deactivate accounts, and manage the member lifecycle.
+  </Card>
+</CardGroup>

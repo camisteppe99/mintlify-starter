@@ -1,0 +1,104 @@
+---
+title: "Authentication methods for Doss integrations"
+description: "Learn when to use API keys, OAuth 2.0, or service accounts for Doss integrations, and follow the correct steps to rotate each credential type safely."
+sidebarTitle: "Authentication"
+---
+
+Every integration in Doss requires a credential that proves to the external service that Doss is authorized to read and write data on your behalf. Doss supports three authentication methods — API keys, OAuth 2.0, and service accounts — and the right choice depends on what the external service offers and how you want to manage access over time. This page explains how each method works, when to prefer it, and the exact steps required to rotate credentials without interrupting your syncs.
+
+## API keys
+
+An API key is a long-lived token that you generate in the external service and paste into Doss. The token is stored encrypted in your Doss workspace and is sent as a header or query parameter with every outbound request.
+
+**When to use API keys:**
+- The external service does not support OAuth 2.0.
+- You are connecting a non-interactive service account and do not want to go through a browser-based authorization flow.
+- You need a simple credential with a predictable lifespan that you control entirely.
+
+**Limitations:** API keys do not expire automatically. If a key is compromised, you must revoke it manually and issue a replacement. Keys are also tied to the user or service account that generated them — if that account is deprovisioned, the key stops working.
+
+### Rotating an API key
+
+Rotate API keys on a regular schedule or immediately if you suspect a key has been exposed.
+
+<Steps>
+  <Step title="Generate a new key in the external service">
+    Log in to the external service and create a new API key. Do not revoke the old key yet — both keys need to be valid simultaneously during the transition.
+  </Step>
+  <Step title="Update the key in Doss">
+    In Doss, navigate to **Integrations**, open the integration you are rotating, and click **Edit credentials**. Replace the existing API key with the new one and click **Save**.
+  </Step>
+  <Step title="Verify the integration is syncing correctly">
+    Trigger a manual sync by clicking **Sync now** on the integration detail page. Check the **Logs** tab and confirm the sync completes without authentication errors before proceeding.
+  </Step>
+  <Step title="Revoke the old key">
+    Return to the external service and revoke the original API key. Because you verified the new key is working first, this step does not interrupt your syncs.
+  </Step>
+</Steps>
+
+<Warning>
+  There is a brief window during key rotation where a scheduled sync might start using the old key after you have already saved the new one in Doss but before the in-flight request completes. This is rare, but if a sync fails immediately after rotation, wait for the next sync interval — Doss will automatically retry with the new key. Do not revoke the old key until at least one successful sync with the new key is confirmed in the logs.
+</Warning>
+
+---
+
+## OAuth 2.0
+
+OAuth 2.0 is a delegated authorization protocol that lets you grant Doss access to an external service without sharing your password. Doss acts as an OAuth client and stores a short-lived access token along with a refresh token that it uses to obtain new access tokens automatically.
+
+**How the authorization flow works:**
+
+1. You click **Authorize** in the Doss integration setup wizard.
+2. Doss redirects your browser to the external service's authorization page.
+3. You log in and review the permissions Doss is requesting, then click **Allow**.
+4. The external service redirects back to Doss with a one-time authorization code.
+5. Doss exchanges the code for an access token and a refresh token, both of which are stored encrypted in your workspace.
+6. From this point forward, Doss refreshes the access token automatically before it expires. You do not need to take any action.
+
+**When to use OAuth 2.0:**
+- The external service supports it — OAuth provides stronger security guarantees than API keys because tokens are short-lived and scoped to specific permissions.
+- You want the authorization to be tied to a specific user's permissions in the external service.
+
+### Reconnecting after token failure
+
+If the refresh token expires or the user who authorized the connection revokes Doss's access, Doss cannot obtain a new access token automatically. In this case, the integration detail page shows a **Reconnect** prompt with a description of the error.
+
+Click **Reconnect** and complete the authorization flow again to restore the connection. Syncs that failed during the outage are not automatically replayed — trigger a manual sync after reconnecting if you need to backfill missed data.
+
+<Tip>
+  To avoid disruptions caused by a departing employee, use a shared team account or service account to authorize OAuth integrations that need to stay live permanently.
+</Tip>
+
+---
+
+## Service accounts
+
+A service account is a non-personal identity — not tied to any individual user — created specifically for machine-to-machine access. In Doss, service account credentials take the form of a JSON key file that you upload during integration setup.
+
+**When to use service accounts:**
+- You want the integration to remain active regardless of individual user accounts being created or removed.
+- Your security policy requires that automated processes do not authenticate as real users.
+- You are connecting Google Workspace services (such as Google Sheets or BigQuery) where service accounts are the recommended integration pattern.
+
+**Setup:** During integration setup, upload the JSON key file using the file picker on the **Credentials** step. Doss parses the key file, stores the credentials encrypted, and uses them to authenticate all outbound requests for that integration.
+
+### Rotating service account credentials
+
+<Steps>
+  <Step title="Create a new key in the external service">
+    In the external service's admin console, navigate to your service account and generate a new key. Download the JSON key file. Keep the old key active for now.
+  </Step>
+  <Step title="Upload the new key file in Doss">
+    Navigate to **Integrations**, open the integration, and click **Edit credentials**. Use the file picker to upload the new JSON key file, then click **Save**.
+  </Step>
+  <Step title="Confirm syncs are succeeding">
+    Trigger a manual sync and verify in the **Logs** tab that it completes without errors.
+  </Step>
+  <Step title="Delete the old key">
+    Return to the external service and delete the old service account key. The integration will continue using the new key without interruption.
+  </Step>
+</Steps>
+
+<Info>
+  Most services allow a service account to have multiple active keys simultaneously, which is what makes zero-downtime rotation possible. If the service you are using limits keys to one at a time, you may need to schedule a brief maintenance window for the rotation.
+</Info>
